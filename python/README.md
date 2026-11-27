@@ -113,6 +113,7 @@ More in [`examples/`](examples/):
 | [`batch_modify.py`](examples/batch_modify.py) | Move two orders with one `batchModify`, read the new oids from the receipt |
 | [`quota.py`](examples/quota.py) | Print the `userRateLimit` and the remaining requests; with `BUY_REQUESTS=<n>` also buy `n` requests (signs and sends; without it nothing is signed) |
 | [`reconcile_after_reconnect.py`](examples/reconcile_after_reconnect.py) | Rebuild order state after a bin-ws reconnect and reconcile pending requests |
+| [`simple_market_maker/`](examples/simple_market_maker/) | A small market maker to start from: a volatility-scaled ladder around a public Binance reference price, a position limit, batch-modify requoting, unknown-outcome reconciliation, and a `--shadow` dry-run that sends nothing. Start with its [README](examples/simple_market_maker/README.md) |
 
 The examples read the key from the file named by `RIVERBIT_KEY_FILE` and the endpoints from `RIVERBIT_*` environment variables (PRE defaults); see [`examples/_common.py`](examples/_common.py). The trading examples send real orders: use a test account.
 
@@ -133,7 +134,7 @@ The examples read the key from the file named by `RIVERBIT_KEY_FILE` and the end
 | Nonce source | Yes | Millisecond timestamps, strictly increasing under concurrency, shared per signer in a process |
 | Unknown-outcome reconciliation helper | Yes | Read-only lookup by oid or cloid; never signs or resends |
 | **Durable on-disk pending-request journal with restart recovery** | **No** | Not in v0.1. Persist `SignedRequest` yourself before sending (see below) |
-| Automatic quoting or strategy | No | Out of scope |
+| Automatic quoting or strategy | No | Out of scope for the library; [`examples/simple_market_maker/`](examples/simple_market_maker/) is an example to start from |
 | Cross-process nonce coordination | No | Run one execution owner per signer |
 | Mainnet-specific helpers | No | Pass the environment's endpoints and `chain_id`; `source` defaults to `"b"` |
 

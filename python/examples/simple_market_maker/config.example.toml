@@ -1,0 +1,58 @@
+# Example configuration for the simple market maker.
+#
+# Every number below is an EXAMPLE VALUE, NOT A RECOMMENDATION. They only show the shape of
+# a configuration. Pick values that suit your market, your capital and your risk limits.
+#
+# Copy this file to config.toml (git ignores it) and edit the copy.
+# Do NOT put a private key, a token or any other secret in this file.
+
+[market]
+coin = "BTC"                       # the exchange's coin name
+
+[exchange]
+base_url = "https://pre-api.riverbit.io"   # REST endpoint; the PRE (test) environment
+# The master account address that trades (a public address). Optional when you give a
+# private key (it is looked up from the API wallet); needed to run --shadow without a key.
+# account = "0x..."
+# Trade for a vault instead of the master account (the API wallet must be authorized).
+# vault = "0x..."
+
+[reference]
+# Where the reference mid price comes from: a public Binance bookTicker stream.
+#   binance_futures  USD-M futures   wss://fstream.binance.com/ws/<symbol>@bookTicker
+#   binance_spot     spot            wss://stream.binance.com:9443/ws/<symbol>@bookTicker
+source = "binance_futures"
+symbol = "BTCUSDT"
+# Optional second public source, used only while the first one is stale.
+# fallback_source = "binance_spot"
+# fallback_symbol = "BTCUSDT"
+max_age_ms = 3000                  # older than this counts as stale: all orders are canceled
+# url = "wss://..."                # optional: replace the stream URL (a proxy, a test feed)
+
+[quoting]
+# Distance of each level from the reference mid, in basis points (1 bp = 0.01%).
+# One bid and one ask per level; every level has the same size.
+levels_bp = [2, 5, 7, 10, 12, 15, 20, 25]
+size_per_level = "0.001"           # base-asset units per order (a decimal string)
+heartbeat_ms = 1000                # how often the quotes are compared with the reference
+requote_threshold_bp = 1.0         # leave an order alone if it is within this of its target
+sync_interval_s = 15               # how often orders, position and quota are read back
+
+[volatility]
+# Spreads widen when realized volatility is above the baseline:
+#   multiplier = clamp(realized / baseline, 1, max_multiplier)
+# Realized volatility is the standard deviation of log returns of the reference mid,
+# sampled every sample_interval_ms over the last `window` samples, in bp per sample.
+baseline_bp = 1.0
+max_multiplier = 3.0
+window = 300
+sample_interval_ms = 1000
+
+[risk]
+max_position = "0.01"              # per side, in base units; at the limit only the reducing side quotes
+max_exchange_deviation_pct = 5     # stop quoting if the reference is this far from the exchange mid
+min_requests_remaining = 1000      # stop quoting when the account's request quota falls below this
+# price_tick = "1"                 # optional: override the price tick (default: read from the book)
+
+[mode]
+shadow = true                      # true: read only, print the orders it would place, send nothing

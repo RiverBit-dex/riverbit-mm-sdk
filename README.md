@@ -14,6 +14,8 @@ Client libraries for market makers integrating with the RiverBit exchange API: o
 
 Each library covers signing, order entry, cancellation, modification, request-quota queries and purchases, REST queries, bin-ws market data and order events, a local order book and reconciliation helpers. The Go library also persists pending requests to disk and recovers them after a restart; with Python and Rust, persist the signed request yourself before sending it.
 
+The Python library also ships a runnable example market maker with a read-only `--shadow` mode: [`python/examples/simple_market_maker/`](python/examples/simple_market_maker/). It is an example to start from, not part of the libraries.
+
 All three implementations follow the same protocol guide, share one Protobuf definition and must reproduce the same golden signing vectors byte for byte.
 
 ## Repository layout

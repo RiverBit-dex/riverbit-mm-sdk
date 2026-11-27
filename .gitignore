@@ -12,6 +12,7 @@ key
 state/
 STATE_DIR/
 *.journal
+python/examples/simple_market_maker/config.toml
 *.log
 
 # Editors and OS
