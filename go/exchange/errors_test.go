@@ -56,6 +56,28 @@ func TestClientRefusesToSignWithoutChainID(t *testing.T) {
 	}
 }
 
+// The agent source follows the network; a chain ID of neither network is
+// refused rather than signed under a guessed source.
+func TestAgentSourceFollowsTheNetwork(t *testing.T) {
+	if s, err := AgentSource(MainnetChainID); err != nil || s != "a" {
+		t.Fatalf("mainnet source = %q, %v", s, err)
+	}
+	if s, err := AgentSource(TestnetChainID); err != nil || s != "b" {
+		t.Fatalf("testnet source = %q, %v", s, err)
+	}
+	if _, err := AgentSource(0); !errors.Is(err, ErrNoChainID) {
+		t.Fatalf("chain 0: err = %v", err)
+	}
+	client, err := newTestClient("https://example.invalid")
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.SignChainID = 1337
+	if _, err := client.Sign(NewPlace(LimitOrder(0, true, "1", "1", "Alo")), 1); !errors.Is(err, ErrUnknownChainID) {
+		t.Fatalf("err = %v", err)
+	}
+}
+
 // A whole-action rejection is final: *ActionRejectedError without a journal,
 // ErrExecutionRejected with one, and code 91 is called out.
 func TestWholeActionRejectionIsFinal(t *testing.T) {

@@ -22,6 +22,7 @@ from riverbit_mm import (
 )
 from riverbit_mm.signing import (
     action_msgpack,
+    agent_source,
     connection_id,
     recover_login_signer,
     signing_digest,
@@ -63,14 +64,14 @@ def test_action_vector(vec: dict[str, Any]) -> None:
     assert action_msgpack(action_json).hex() == vec["msgpack_hex"]
     conn = connection_id(action_json, vec["nonce"], vault)
     assert "0x" + conn.hex() == vec["connection_id"]
-    assert "0x" + signing_digest(conn, vec["chain_id"], vec["source"]).hex() == vec["digest"]
+    assert agent_source(vec["chain_id"]) == vec["source"]
+    assert "0x" + signing_digest(conn, vec["chain_id"]).hex() == vec["digest"]
 
     request = signer.sign_action(
         action_json,
         vec["nonce"],
         chain_id=vec["chain_id"],
         vault_address=vault,
-        source=vec["source"],
     )
     assert request.signature.r == vec["signature"]["r"]
     assert request.signature.s == vec["signature"]["s"]
@@ -143,3 +144,14 @@ def _typed_action(obj: dict[str, Any]) -> Any:
 def test_typed_action_serialises_to_the_vector_bytes(vec: dict[str, Any]) -> None:
     action = _typed_action(json.loads(vec["action_json"]))
     assert action.to_json() == vec["action_json"].encode("utf-8")
+
+
+def test_agent_source_follows_the_network() -> None:
+    assert agent_source(12588) == "a"
+    assert agent_source(12589) == "b"
+    signer = Signer(_VECTORS["test_key"]["private_key"])
+    for chain_id in (0, 1337, 12580):
+        with pytest.raises(ValueError):
+            agent_source(chain_id)
+        with pytest.raises(ValueError):
+            signer.sign_action(b'{"type":"scheduleCancel"}', 1, chain_id=chain_id)

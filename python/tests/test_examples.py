@@ -242,7 +242,7 @@ async def test_reconcile_example_keeps_a_cancel_pending(
 
     http = httpx.AsyncClient(transport=httpx.MockTransport(handler))
     request = Signer("0x" + "01" * 32).sign_action(
-        CancelByCloid([CancelByCloidItem(1, cloid)]).to_json(), 1000, chain_id=1
+        CancelByCloid([CancelByCloidItem(1, cloid)]).to_json(), 1000, chain_id=12589
     )
     pending = {request.nonce: request}
     async with InfoClient("https://api.example.test", http_client=http) as info:

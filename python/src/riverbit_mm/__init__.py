@@ -65,15 +65,24 @@ from .reconcile import (
     reconcile_unknown,
     wait_reconciled,
 )
-from .signing import Signature, SignedRequest, Signer
+from .signing import (
+    MAINNET_CHAIN_ID,
+    TESTNET_CHAIN_ID,
+    Signature,
+    SignedRequest,
+    Signer,
+    agent_source,
+)
 from .ws import BinWsSession, Connected, Disconnected
 
 __version__ = "0.1.0.dev0"
 
 __all__ = [
+    "MAINNET_CHAIN_ID",
     "QUOTA_ERROR_TEXT",
     "QUOTA_EXHAUSTED_CODE",
     "RESERVE_OVERFLOW_CODE",
+    "TESTNET_CHAIN_ID",
     "Action",
     "ActionRejected",
     "Asset",
@@ -125,6 +134,7 @@ __all__ = [
     "Trades",
     "UnknownOutcome",
     "UserRateLimit",
+    "agent_source",
     "format_fixed",
     "is_quota_error",
     "order_state",

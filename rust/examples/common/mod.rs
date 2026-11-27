@@ -110,5 +110,6 @@ impl Env {
                 .expect("chainIdentity")
                 .next_agent_chain_id,
         )
+        .expect("a chain ID of mainnet or the test network")
     }
 }

@@ -136,7 +136,7 @@ The examples read the key from the file named by `RIVERBIT_KEY_FILE` and the end
 | **Durable on-disk pending-request journal with restart recovery** | **No** | Not in v0.1. Persist `SignedRequest` yourself before sending (see below) |
 | Automatic quoting or strategy | No | Out of scope for the library; [`examples/simple_market_maker/`](examples/simple_market_maker/) is an example to start from |
 | Cross-process nonce coordination | No | Run one execution owner per signer |
-| Mainnet-specific helpers | No | Pass the environment's endpoints and `chain_id`; `source` defaults to `"b"` |
+| Mainnet-specific helpers | No | Pass the environment's endpoints and `chain_id`; the agent `source` follows the chain ID (`agent_source`: `"a"` mainnet 12588, `"b"` testnet 12589) and any other chain ID raises `ValueError` |
 
 ## API overview
 

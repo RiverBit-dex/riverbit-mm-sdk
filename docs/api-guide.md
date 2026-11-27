@@ -64,9 +64,9 @@ Without a vault the tail is one byte `0x00` and the request must omit `vaultAddr
 | Domain | `name="Exchange"`, `version="1"`, `chainId=chainIdentity.nextAgentChainId`, zero `verifyingContract` |
 | Primary type | `Agent` |
 | Type string | `Agent(string source,bytes32 connectionId)` |
-| Message | `source="b"`, calculated `connectionId` |
+| Message | `source` for the network (below), calculated `connectionId` |
 
-Use `nextAgentChainId` (PRE currently 12589), including when adapting an SDK with a hard-coded chain ID. `source` is currently `"b"` in all environments. `signatureChainId` is for user-signed actions, not trading actions. `r` and `s` are hexadecimal strings with optional `0x`, case insensitive; the node left-pads values shorter than 64 hex digits but truncates longer values, breaking verification. `v` is JSON number 27 or 28. A signing mismatch may recover an unknown address and return code 91.
+Use `nextAgentChainId` (PRE currently 12589), including when adapting an SDK with a hard-coded chain ID. `source` follows the network: `"a"` on mainnet (agent chain ID 12588), `"b"` on the test network (12589). Derive it from the chain ID and refuse any other chain ID rather than fall back to a default; a wrong `source` fails verification like a wrong chain ID. This matches `is_mainnet` in the Hyperliquid SDKs' phantom agent. `signatureChainId` is for user-signed actions, not trading actions. `r` and `s` are hexadecimal strings with optional `0x`, case insensitive; the node left-pads values shorter than 64 hex digits but truncates longer values, breaking verification. `v` is JSON number 27 or 28. A signing mismatch may recover an unknown address and return code 91.
 
 ### 3.3 Nonce and unknown results
 
@@ -461,7 +461,7 @@ nonce:000102030405060708090a0b0c0d0e0f
 
 Common inputs:
 
-- `chainId` = `12589`,`source` = `"b"`
+- `chainId` = `12589`,`source` = `"b"` (the test network; `testdata/vectors.json` also has mainnet entries with `chainId` 12588 and `source` `"a"`)
 - `nonce` = `1792168694973`
 - action JSON (these exact bytes and key order):
 

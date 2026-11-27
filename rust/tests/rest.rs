@@ -27,7 +27,7 @@ fn user() -> Address {
 }
 
 fn exchange(base: &str) -> ExchangeClient {
-    ExchangeClient::new(base, signer(), SigningDomain::new(12589)).unwrap()
+    ExchangeClient::new(base, signer(), SigningDomain::new(12589).unwrap()).unwrap()
 }
 
 fn place_one() -> Place {
@@ -503,7 +503,7 @@ async fn a_client_that_follows_redirects_does_not_yield_a_receipt() {
     let ex = ExchangeClient::with_http_client(
         &origin.base_url,
         signer(),
-        SigningDomain::new(12589),
+        SigningDomain::new(12589).unwrap(),
         Some(following),
     )
     .unwrap();

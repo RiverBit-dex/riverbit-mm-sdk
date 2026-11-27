@@ -33,7 +33,7 @@ fn vault() -> Address {
 }
 
 fn exchange(base: &str) -> ExchangeClient {
-    ExchangeClient::new(base, signer(), SigningDomain::new(12589)).unwrap()
+    ExchangeClient::new(base, signer(), SigningDomain::new(12589).unwrap()).unwrap()
 }
 
 #[tokio::test]

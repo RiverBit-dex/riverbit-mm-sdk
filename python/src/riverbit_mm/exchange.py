@@ -27,7 +27,7 @@ from .errors import UnknownOutcome
 from .info import InfoClient
 from .nonce import NonceSource, shared_nonce_source
 from .receipts import Receipt, interpret_reply
-from .signing import DEFAULT_SOURCE, SignedRequest, Signer, normalize_address
+from .signing import SignedRequest, Signer, agent_source, normalize_address
 
 #: One submission is bounded by this many seconds. Running out of time leaves the
 #: outcome unknown: the caller reconciles, it never re-signs.
@@ -75,16 +75,16 @@ class ExchangeClient:
         nonce_source: NonceSource | None = None,
         http_client: httpx.AsyncClient | None = None,
         timeout: float = EXCHANGE_TIMEOUT,
-        source: str = DEFAULT_SOURCE,
         sleep: SleepFn | None = None,
         gateway_token: str | None = None,
     ) -> None:
+        if chain_id is not None:
+            agent_source(chain_id)  # refuse a chain id of neither network now
         self.signer = signer
         self.chain_id = chain_id
         self.vault_address = normalize_address(vault_address) if vault_address else None
         self.nonce_source = nonce_source or shared_nonce_source(signer.address_lower)
         self.timeout = timeout
-        self.source = source
         self._core = HttpCore(
             base_url,
             http_client=http_client,
@@ -112,7 +112,9 @@ class ExchangeClient:
     async def load_chain_id(self) -> int:
         """Fetch ``nextAgentChainId`` once (no-op when ``chain_id`` is set)."""
         if self.chain_id is None:
-            self.chain_id = await self.info.next_agent_chain_id()
+            chain_id = await self.info.next_agent_chain_id()
+            agent_source(chain_id)  # refuse a chain id of neither network
+            self.chain_id = chain_id
         return self.chain_id
 
     def sign(self, action: Action | bytes) -> SignedRequest:
@@ -129,7 +131,6 @@ class ExchangeClient:
             self.nonce_source.next(),
             chain_id=self.chain_id,
             vault_address=self.vault_address,
-            source=self.source,
         )
 
     def _check_purchase_destination(self, action_json: bytes) -> None:

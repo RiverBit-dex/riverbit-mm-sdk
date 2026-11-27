@@ -111,8 +111,8 @@ func TestActionVectors(t *testing.T) {
 	}
 	for _, tc := range v.Actions {
 		t.Run(tc.Name, func(t *testing.T) {
-			if tc.Source != SigningSource {
-				t.Fatalf("vector source %q, library signs with %q", tc.Source, SigningSource)
+			if source, err := AgentSource(tc.ChainID); err != nil || tc.Source != source {
+				t.Fatalf("vector source %q, library signs chain %d with %q (%v)", tc.Source, tc.ChainID, source, err)
 			}
 			var client *Client
 			if tc.VaultAddress == nil {

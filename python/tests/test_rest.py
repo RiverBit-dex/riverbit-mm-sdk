@@ -686,7 +686,7 @@ HEADER = "X-RiverBit-MM-Token"
 
 
 async def test_gateway_token_is_sent_on_info_and_exchange_when_set() -> None:
-    rec = Recorder(jr({"nextAgentChainId": 1}))
+    rec = Recorder(jr({"nextAgentChainId": 12589}))
     async with ExchangeClient(
         BASE, Signer("0x" + "01" * 32), http_client=client_for(rec), gateway_token=TOKEN
     ) as client:
@@ -736,7 +736,7 @@ async def test_gateway_token_never_appears_in_repr_str_or_errors() -> None:
     exchange = ExchangeClient(
         BASE,
         Signer("0x" + "01" * 32),
-        chain_id=1,
+        chain_id=12589,
         http_client=client_for(Recorder(jr({}, 502))),
         gateway_token=TOKEN,
     )

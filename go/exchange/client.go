@@ -18,12 +18,37 @@ import (
 	"github.com/vmihailenco/msgpack/v5"
 )
 
-// SigningSource is the "source" string of the EIP-712 Agent message. It is
-// "b" in every environment.
-const SigningSource = "b"
+// Agent chain IDs of the networks the SDK can sign for.
+const (
+	// MainnetChainID is the agent chain ID of mainnet.
+	MainnetChainID uint64 = 12588
+	// TestnetChainID is the agent chain ID of the test network (PRE).
+	TestnetChainID uint64 = 12589
+)
 
 // ErrNoChainID is returned when a Client signs before SignChainID is set.
 var ErrNoChainID = errors.New("SignChainID is not set: query chainIdentity and set Client.SignChainID (see Client.LoadChainID)")
+
+// ErrUnknownChainID is returned when SignChainID names neither mainnet nor the
+// test network, so there is no agent source to sign with.
+var ErrUnknownChainID = errors.New("SignChainID is neither the mainnet nor the testnet agent chain ID")
+
+// AgentSource returns the "source" string of the EIP-712 Agent message for an
+// agent chain ID: "a" on mainnet (12588), "b" on the test network (12589). Any
+// other chain ID is refused: a wrong source makes the node recover a random
+// signer and reject every action.
+func AgentSource(chainID uint64) (string, error) {
+	switch chainID {
+	case MainnetChainID:
+		return "a", nil
+	case TestnetChainID:
+		return "b", nil
+	case 0:
+		return "", ErrNoChainID
+	default:
+		return "", fmt.Errorf("%w: %d", ErrUnknownChainID, chainID)
+	}
+}
 
 // Client signs and submits trading actions for one signer and one account (the
 // master account, or a vault the master leads), over REST POST /exchange, and
@@ -46,8 +71,10 @@ type Client struct {
 	// use REST. *binws.Session implements InfoTransport.
 	Queries InfoTransport
 	// SignChainID is the EIP-712 domain chain ID: nextAgentChainId from the
-	// chainIdentity query. It has no default. A wrong value makes the node
-	// recover a random signer and reject every action with code 91.
+	// chainIdentity query. It has no default. It also selects the agent source
+	// (see AgentSource); a value other than MainnetChainID or TestnetChainID is
+	// refused. A wrong value makes the node recover a random signer and reject
+	// every action with code 91.
 	SignChainID uint64
 	// StateDir enables the durable pending journal: a directory, private to
 	// this signer and shared by every process that uses it, holding the nonce
@@ -330,14 +357,15 @@ func (c *Client) signingDigest(action any, nonce uint64) ([]byte, error) {
 			return nil, err
 		}
 	}
-	if c.SignChainID == 0 {
-		return nil, ErrNoChainID
+	source, err := AgentSource(c.SignChainID)
+	if err != nil {
+		return nil, err
 	}
 	connectionID, err := c.connectionID(action, nonce)
 	if err != nil {
 		return nil, err
 	}
-	agent := hash(hash([]byte("Agent(string source,bytes32 connectionId)")), hash([]byte(SigningSource)), connectionID)
+	agent := hash(hash([]byte("Agent(string source,bytes32 connectionId)")), hash([]byte(source)), connectionID)
 	return hash([]byte{0x19, 0x01}, domain("Exchange", c.SignChainID), agent), nil
 }
 
@@ -385,6 +413,9 @@ func (c *Client) LoadChainID(ctx context.Context) error {
 	}
 	if id.SignChainID() == 0 {
 		return fmt.Errorf("gateway chainIdentity has no agentChainId")
+	}
+	if _, err := AgentSource(id.SignChainID()); err != nil {
+		return fmt.Errorf("gateway chainIdentity: %w", err)
 	}
 	c.SignChainID = id.SignChainID()
 	return nil

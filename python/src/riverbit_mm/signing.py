@@ -19,8 +19,10 @@ from Crypto.Hash import keccak
 
 from . import _msgpack
 
-#: Fixed source string of the phantom agent in every environment.
-DEFAULT_SOURCE = "b"
+#: Agent chain id of mainnet; phantom agents there sign with source ``"a"``.
+MAINNET_CHAIN_ID = 12588
+#: Agent chain id of the test network (PRE); source ``"b"``.
+TESTNET_CHAIN_ID = 12589
 #: First line of the bin-ws login message.
 LOGIN_TAG = "riverbit-ws-v2-login"
 
@@ -151,11 +153,31 @@ def _domain_separator(chain_id: int) -> bytes:
     )
 
 
-def signing_digest(connection_id_: bytes, chain_id: int, source: str = DEFAULT_SOURCE) -> bytes:
-    """EIP-712 digest of ``Agent(string source,bytes32 connectionId)``."""
+def agent_source(chain_id: int) -> str:
+    """The ``source`` of the phantom agent for an agent chain id.
+
+    ``"a"`` on mainnet (12588), ``"b"`` on the test network (12589). Any other
+    chain id raises :class:`ValueError`: a wrong source makes the node recover a
+    random signer and reject every action.
+    """
+    if chain_id == MAINNET_CHAIN_ID:
+        return "a"
+    if chain_id == TESTNET_CHAIN_ID:
+        return "b"
+    raise ValueError(
+        f"chain id {chain_id!r} is neither mainnet ({MAINNET_CHAIN_ID}) nor testnet "
+        f"({TESTNET_CHAIN_ID}); no agent source to sign with"
+    )
+
+
+def signing_digest(connection_id_: bytes, chain_id: int) -> bytes:
+    """EIP-712 digest of ``Agent(string source,bytes32 connectionId)``.
+
+    The source follows ``chain_id`` (:func:`agent_source`).
+    """
     agent = keccak256(
         keccak256(b"Agent(string source,bytes32 connectionId)"),
-        keccak256(source.encode("utf-8")),
+        keccak256(agent_source(chain_id).encode("utf-8")),
         connection_id_,
     )
     return keccak256(b"\x19\x01", _domain_separator(chain_id), agent)
@@ -213,15 +235,15 @@ class Signer:
         *,
         chain_id: int,
         vault_address: str | None = None,
-        source: str = DEFAULT_SOURCE,
     ) -> SignedRequest:
         """Sign ``action_json`` and return the request ready to send.
 
-        ``chain_id`` is ``nextAgentChainId`` from the ``chainIdentity`` query.
+        ``chain_id`` is ``nextAgentChainId`` from the ``chainIdentity`` query; it
+        also selects the agent source (:func:`agent_source`).
         """
         vault = normalize_address(vault_address) if vault_address is not None else None
         conn = connection_id(action_json, nonce, vault)
-        digest = signing_digest(conn, chain_id, source)
+        digest = signing_digest(conn, chain_id)
         sig = self._sign_hash(digest)
         body = (
             b'{"action":'

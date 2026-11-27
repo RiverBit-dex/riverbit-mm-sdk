@@ -96,7 +96,7 @@ func newFakeGateway(t *testing.T, account string) *fakeGateway {
 		g.mu.Unlock()
 		switch typ {
 		case "chainIdentity":
-			fmt.Fprint(w, `{"agentChainId":12581,"chainId":12581,"nextAgentChainId":12581,"nextChainId":12581,"signatureChainId":"0x3125"}`)
+			fmt.Fprint(w, `{"agentChainId":12589,"chainId":12589,"nextAgentChainId":12589,"nextChainId":12589,"signatureChainId":"0x312d"}`)
 		case "vaultRegistry":
 			fmt.Fprintf(w, `{"vaultAddress":%q,"status":"normal","class":"guild"}`, testVault)
 		case "vaultDetails":
@@ -164,7 +164,7 @@ func TestRecoverCommandNeverSubmitsActions(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			c.StateDir, c.SignChainID = cfg.StateDir, 12581
+			c.StateDir, c.SignChainID = cfg.StateDir, 12589
 			if vault == "" {
 				if err := c.SetPrincipal(testLeader); err != nil {
 					t.Fatal(err)

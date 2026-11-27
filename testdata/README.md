@@ -37,7 +37,7 @@ An `actions[]` entry:
 |---|---|
 | `name` | Unique name. `-no-vault` entries have no vault; `-vault` entries use `vault_address` |
 | `chain_id` | EIP-712 domain chain ID |
-| `source` | The `source` string of the Agent message (`"b"`) |
+| `source` | The `source` string of the Agent message: `"a"` for chain ID 12588 (mainnet), `"b"` for 12589 (test network). A library derives it from `chain_id` and must agree with this member |
 | `nonce` | Request nonce, milliseconds |
 | `vault_address` | Lowercase `0x` vault address, or `null` for none |
 | `action_json` | The exact UTF-8 bytes of the action: these bytes are signed and sent, and key order is part of the signature |
@@ -49,7 +49,7 @@ An `actions[]` entry:
 
 Test: parse `action_json` into your typed action, serialize it again and require the same bytes as `action_json`; then reproduce `msgpack_hex`, `connection_id`, `digest` and the signature. A request body built from the entry is `{"action":<action_json>,"nonce":<nonce>,"signature":{...}}` plus, for a vault, `"vaultAddress":"<vault_address>"`.
 
-Current action vectors: `order` (single leg, with a client order ID, two legs, `Gtc` with reduce-only), `cancel`, `cancelByCloid`, `modify` and `batchModify`, with and without a vault, and `reserveRequestWeight` (plain, with `destination`, with a vault). Login vectors: the guide vector and a second host.
+Current action vectors: `order` (single leg, with a client order ID, two legs, `Gtc` with reduce-only), `cancel`, `cancelByCloid`, `modify` and `batchModify`, with and without a vault, and `reserveRequestWeight` (plain, with `destination`, with a vault), all on the test network; `-mainnet` entries repeat five of them (an order with and without a vault, a vault cancel, a vault batch modify, a vault purchase) on mainnet. Login vectors: the guide vector and a second host.
 
 ## `frames.json`
 

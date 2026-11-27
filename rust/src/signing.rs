@@ -63,22 +63,53 @@ impl FromStr for Address {
     }
 }
 
-/// The EIP-712 domain parameters of trading signatures.
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// Agent chain ID of mainnet; phantom agents there sign with source `"a"`.
+pub const MAINNET_CHAIN_ID: u64 = 12588;
+/// Agent chain ID of the test network (PRE); source `"b"`.
+pub const TESTNET_CHAIN_ID: u64 = 12589;
+
+/// The agent `source` string for an agent chain ID: `"a"` on mainnet (12588),
+/// `"b"` on the test network (12589). Any other chain ID is refused with
+/// [`Error::InvalidInput`]: a wrong source makes the node recover a random
+/// signer and reject every action.
+pub fn agent_source(chain_id: u64) -> Result<&'static str> {
+    match chain_id {
+        MAINNET_CHAIN_ID => Ok("a"),
+        TESTNET_CHAIN_ID => Ok("b"),
+        other => Err(Error::InvalidInput(format!(
+            "chain ID {other} is neither mainnet ({MAINNET_CHAIN_ID}) nor testnet \
+             ({TESTNET_CHAIN_ID}); no agent source to sign with"
+        ))),
+    }
+}
+
+/// The EIP-712 domain parameters of trading signatures: the chain ID and the
+/// agent source it selects.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SigningDomain {
-    /// `chainIdentity.nextAgentChainId`. Never hard-code it.
-    pub chain_id: u64,
-    /// The agent `source` string; `"b"` in all environments today.
-    pub source: String,
+    chain_id: u64,
+    source: &'static str,
 }
 
 impl SigningDomain {
-    /// A domain with source `"b"`.
-    pub fn new(chain_id: u64) -> Self {
-        SigningDomain {
+    /// The domain for `chain_id`, `chainIdentity.nextAgentChainId` (never
+    /// hard-code it). Fails for a chain ID of neither network
+    /// ([`agent_source`]).
+    pub fn new(chain_id: u64) -> Result<Self> {
+        Ok(SigningDomain {
             chain_id,
-            source: "b".to_string(),
-        }
+            source: agent_source(chain_id)?,
+        })
+    }
+
+    /// The EIP-712 domain chain ID.
+    pub fn chain_id(&self) -> u64 {
+        self.chain_id
+    }
+
+    /// The agent `source` string.
+    pub fn source(&self) -> &'static str {
+        self.source
     }
 }
 
@@ -429,7 +460,7 @@ mod tests {
     fn signed() -> (SignedRequest, ActionSignature) {
         let signer = Signer::from_hex(KEY).unwrap();
         let place = Place::new(vec![Order::limit(1, true, "80000", "0.001", Tif::Alo)]);
-        let domain = SigningDomain::new(12589);
+        let domain = SigningDomain::new(12589).unwrap();
         let json = place.to_json().unwrap();
         let signature = signer.sign_action(&json, 42, None, &domain).unwrap();
         let request = signer
@@ -494,5 +525,19 @@ mod tests {
         assert!(shown.contains(&signer.address().to_string()), "{shown}");
         assert!(format!("{signer:?}").contains(&signer.address().to_string()));
         assert!(format!("{error}").contains("42"));
+    }
+
+    #[test]
+    fn the_agent_source_follows_the_network() {
+        assert_eq!(agent_source(MAINNET_CHAIN_ID).unwrap(), "a");
+        assert_eq!(agent_source(TESTNET_CHAIN_ID).unwrap(), "b");
+        assert_eq!(SigningDomain::new(12588).unwrap().source(), "a");
+        for chain_id in [0, 1337, 12580] {
+            assert!(matches!(
+                agent_source(chain_id),
+                Err(Error::InvalidInput(_))
+            ));
+            assert!(SigningDomain::new(chain_id).is_err());
+        }
     }
 }

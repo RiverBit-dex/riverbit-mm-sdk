@@ -396,7 +396,7 @@ mod tests {
                 action.to_json().unwrap(),
                 1,
                 None,
-                &SigningDomain::new(12589),
+                &SigningDomain::new(12589).unwrap(),
                 ActionInfo {
                     kind: action.kind(),
                     expected_legs: action.expected_legs(),

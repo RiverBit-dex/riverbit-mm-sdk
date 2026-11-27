@@ -244,8 +244,8 @@ func (c *Client) trackedExchange(ctx context.Context, action any) error {
 		if err := c.checkReserve(r); err != nil {
 			return err
 		}
-		if c.SignChainID == 0 {
-			return ErrNoChainID // before anything is journaled
+		if _, err := AgentSource(c.SignChainID); err != nil {
+			return err // before anything is journaled
 		}
 		purchase = true
 	default:

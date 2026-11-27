@@ -36,5 +36,7 @@ pub use info::{InfoClient, UserRateLimit};
 pub use nonce::NonceSource;
 pub use receipt::{LegStatus, Receipt};
 pub use reconcile::{reconcile, reconcile_orders, OrderReport};
-pub use signing::{Address, SignedRequest, Signer, SigningDomain};
+pub use signing::{
+    agent_source, Address, SignedRequest, Signer, SigningDomain, MAINNET_CHAIN_ID, TESTNET_CHAIN_ID,
+};
 pub use subscription::Subscription;

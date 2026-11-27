@@ -65,7 +65,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut book = Book::new("BTC");
 
     // 3. Trade over REST `POST /exchange`.
-    let exchange = ExchangeClient::new(base_url, signer, SigningDomain::new(chain_id))?;
+    let exchange = ExchangeClient::new(base_url, signer, SigningDomain::new(chain_id)?)?;
     let order = Order::limit(asset, true, "50000", "0.001", Tif::Alo).with_cloid(Cloid::random()?);
     match exchange.send(&Place::new(vec![order])).await {
         Ok(receipt) => println!("legs: {:?}", receipt.legs), // inspect every leg
@@ -123,7 +123,7 @@ The examples read the key from the file named by `RIVERBIT_KEY_FILE` (for exampl
 | Item | Purpose |
 |---|---|
 | `Signer` | Holds the key. `sign_action`, `sign_request`, `sign_login`, `personal_sign`, `address` |
-| `SigningDomain` | `chain_id` (from `chainIdentity.nextAgentChainId`) and agent `source` (`"b"`) |
+| `SigningDomain` | `SigningDomain::new(chain_id)` with `chainIdentity.nextAgentChainId`; the agent `source` follows the chain ID (`"a"` mainnet 12588, `"b"` testnet 12589) and any other chain ID is refused |
 | `Order`, `Place`, `Cancel` / `CancelItem`, `CancelByCloid` / `CancelByCloidItem`, `Modify`, `BatchModify` / `ModifyItem` | Actions with fixed field order. `Place` is the `order` action and `Order` is one order leg; `CancelItem`, `CancelByCloidItem` and `ModifyItem` are the legs of `cancel`, `cancelByCloid` and `batchModify`. `ReserveRequestWeight` is the `reserveRequestWeight` action (`weight`, optional `destination`; `cost_micro_usdc`). `Place::new` takes `Order`s, `Cancel::new` takes `CancelItem`s, `CancelByCloid::new` takes `CancelByCloidItem`s, `BatchModify::new` takes `ModifyItem`s; `Modify` has one `oid` and one `order`. `Action::to_json` is the exact string that is signed and sent |
 | `Cloid` | 128-bit client order ID, `0x` plus 32 hex digits |
 | `NonceSource` | Millisecond nonces, strictly increasing; one shared counter per signer in a process |

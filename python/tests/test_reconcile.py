@@ -57,7 +57,7 @@ def leg_reply(kind: str, oid: int) -> dict[str, Any]:
 
 
 def signed(action: Any) -> SignedRequest:
-    return Signer("0x" + "01" * 32).sign_action(action.to_json(), 1000, chain_id=1)
+    return Signer("0x" + "01" * 32).sign_action(action.to_json(), 1000, chain_id=12589)
 
 
 async def test_order_state_classification() -> None:
@@ -228,7 +228,7 @@ async def test_purchase_has_nothing_to_look_up_and_is_never_resolved() -> None:
     targets = targets_of(action)
     assert targets.action_type == "reserveRequestWeight"
     assert not (targets.placed_cloids or targets.cancel_oids or targets.cancel_cloids)
-    request = Signer("0x" + "01" * 32).sign_action(action, 1000, chain_id=1)
+    request = Signer("0x" + "01" * 32).sign_action(action, 1000, chain_id=12589)
     info = FakeInfo({})
     sleeps: list[float] = []
 

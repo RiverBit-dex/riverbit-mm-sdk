@@ -141,7 +141,7 @@ class Venue:
         kind = body["type"]
         self.info_types.append(kind)
         answers: dict[str, Any] = {
-            "chainIdentity": {"nextAgentChainId": 1},
+            "chainIdentity": {"nextAgentChainId": 12589},
             "metaAndAssetCtxs": [
                 {"universe": [{"name": "BTC", "szDecimals": 5, "status": "active"}]},
                 [],

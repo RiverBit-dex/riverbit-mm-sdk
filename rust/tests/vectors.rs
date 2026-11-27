@@ -74,10 +74,12 @@ fn action_vectors() {
         let action_json = case["action_json"].as_str().unwrap();
         let nonce = case["nonce"].as_u64().unwrap();
         let vault: Option<Address> = case["vault_address"].as_str().map(|s| s.parse().unwrap());
-        let domain = SigningDomain {
-            chain_id: case["chain_id"].as_u64().unwrap(),
-            source: case["source"].as_str().unwrap().to_string(),
-        };
+        let domain = SigningDomain::new(case["chain_id"].as_u64().unwrap()).unwrap();
+        assert_eq!(
+            domain.source(),
+            case["source"].as_str().unwrap(),
+            "{name}: source"
+        );
 
         let packed = action_msgpack(action_json).unwrap();
         assert_eq!(
@@ -235,10 +237,12 @@ fn typed_actions_serialize_to_the_vector_bytes_and_sign_to_the_vector_signature(
         );
 
         let vault: Option<Address> = case["vault_address"].as_str().map(|s| s.parse().unwrap());
-        let domain = SigningDomain {
-            chain_id: case["chain_id"].as_u64().unwrap(),
-            source: case["source"].as_str().unwrap().to_string(),
-        };
+        let domain = SigningDomain::new(case["chain_id"].as_u64().unwrap()).unwrap();
+        assert_eq!(
+            domain.source(),
+            case["source"].as_str().unwrap(),
+            "{name}: source"
+        );
         let info = ActionInfo {
             kind: action.kind(),
             expected_legs: action.expected_legs(),
